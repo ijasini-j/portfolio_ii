@@ -83,10 +83,10 @@ const Hero = () => {
           </div>
         </div>
       </section>
-      <div className="video absolute inset-0">
+      <div className="video absolute inset-0 pointer-events-none">
         <video
         ref={videoRef}
-        src="/videos/o2.mp4"
+        src="/videos/o2_output.mp4"
         muted
         playsInline
         preload="auto"/>
