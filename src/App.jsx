@@ -1,20 +1,26 @@
-import gsap from 'gsap';
-import { ScrollTrigger, SplitText } from "gsap/all"
-import Navbar from './components/Navbar.jsx';
-import Hero from './components/Hero.jsx';
-import Mywork from './components/Mywork.jsx';
-import AboutMe from './components/AboutMe.jsx';
-import Contact from './components/Contact.jsx';
+
+import { useGSAP } from "@gsap/react";
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import WhatWeDo from './components/WhatWeDo';
+import gsap from "gsap";
+import { SplitText, ScrollTrigger } from 'gsap/all'; 
+import Mission from "./components/Mission";
+import Prototypes from "./components/Prototypes";
+import Contact from "./components/Contact";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const App = () => {
   return (
-    <main>
+    <main className="bg-[rgb(177,180,187)]">
         <Navbar/>
         <Hero/>
-        <Mywork/>
-        <AboutMe/>
+        <div className="next-section">
+            <WhatWeDo />
+        </div>
+        <Mission/>
+        <Prototypes/>
         <Contact/>
     </main>
   )

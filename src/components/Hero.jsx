@@ -1,98 +1,107 @@
-import { useGSAP } from "@gsap/react"
-import {SplitText} from 'gsap/all'
+import { useGSAP } from "@gsap/react";
+// Add ScrollTrigger inside the curly braces here:
+import { SplitText, ScrollTrigger } from 'gsap/all'; 
 import gsap from "gsap";
 import { useRef } from "react";
-import { useMediaQuery } from "react-responsive";
-import RippleButton from "./RippleButton";
+
+// Now this line will work because ScrollTrigger is defined
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const Hero = () => {
-    const videoRef = useRef(()=>{})
-    const isMobile = useMediaQuery({maxWidth: 767})
-    useGSAP(()=>{
-        const heroSplit = new SplitText('.title', {type:'chars, words'});
-        const paragraphSplit = new SplitText('.subtitle',{type: 'lines'});
+  const videoRef = useRef();
+  const containerRef = useRef();
 
-        heroSplit.chars.forEach((char)=>char.classList.add('text-gradient'));
+  useGSAP(() => {
+    // 1. Hero Text Entrance (Clean & Slow)
+    const titleSplit = new SplitText('.hero-title', { type: 'lines' });
+    const subSplit = new SplitText('.hero-subtitle', { type: 'lines' });
+    
+    const introTl = gsap.timeline();
+    introTl.from(titleSplit.lines, {
+      y: 40,
+      opacity: 0,
+      stagger: 0.15,
+      duration: 1.5,
+      ease: "power3.out",
+      delay: 0.5
+    }).from(subSplit.lines, {
+      opacity: 0,
+      y: 20,
+      duration: 1,
+      ease: "power2.out"
+    }, "-=0.8");
 
-        gsap.from(
-            heroSplit.chars, {
-            yPercent: 100,
-            duration: 1,
-            ease: 'expo.out',
-            stagger: 0.06
-            }
-        );
+    // 2. The Pinned Scrubbing Logic
+    // Adjust 'end' to '+=2000' to control how long the video stays pinned
+    const scrollTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: containerRef.current,
+        start: "top top",
+        end: "+=1500", 
+        scrub: 1.1, // Smooth scrubbing
+        pin: true, // Keeps the video/text on screen until finished
+        anticipatePin: 1,
+        pinSpacing: false,
+      }
+    });
 
-        gsap.from(
-            paragraphSplit.lines, {
-                opacity: 0,
-                yPercent: 100,
-                duration: 1.8,
-                ease: 'expo.out',
-                stagger: 0.06,
-                delay: 1
-            }
-        );
+    // Fade text out slightly as the video finishes
+    scrollTl.to(".hero-content", { 
+      opacity: 0, 
+      y: -60, 
+      ease: "power1.inOut" 
+    }, 0.5);
 
-        gsap.timeline({
-            scrollTrigger:{
-                trigger: '#hero',
-                start: 'top top',
-                end: 'bottom top',
-                scrub: true
-            }
-        })
+    // Desaturate and scale video slightly during scroll
+    scrollTl.to(videoRef.current, {
+      scale: 1.05,
+      filter: "grayscale(100%)",
+      opacity: 0.4,
+    }, 0);
 
-        .to('.right-leaf', { y: 200 }, 0)
-        .to('.left-leaf', { y: -200 }, 0)
+    // Video Playback Control
+    if (videoRef.current) {
+        videoRef.current.onloadedmetadata = () => {
+            scrollTl.to(videoRef.current, {
+                currentTime: videoRef.current.duration,
+                ease: "none"
+            }, 0);
+        };
+    }
+  }, { scope: containerRef });
 
-        const startValue = isMobile ? 'top 50%' : 'center 60%';
-        const endValue = isMobile ? '120% top' : 'bottom top';
+  return (
+    <section ref={containerRef} className="relative h-screen w-full bg-grid overflow-hidden">
+      {/* Background Drone Video - Layered behind content */}
+      <div className="absolute inset-0 w-full h-full pointer-events-none">
+        <video
+          ref={videoRef}
+          src="/videos/video.mp4"
+          muted
+          playsInline
+          preload="auto"
+          className="w-full h-full object-cover grayscale-[0.4] opacity-60"
+        />
+      </div>
 
-        const timeLinee= gsap.timeline({
-            scrollTrigger: {
-                trigger: 'video',
-                start: startValue,
-                end: endValue,
-                scrub: true,
-                pin: true,
-            }
-          }
-        )
-        videoRef.current.onloadedmetadata = ()=>{
-            timeLinee.to(videoRef.current,{
-                currentTime: videoRef.current.duration
-            })
-        }
-        }, []
-    );
-  return ( 
-    <>
-      <section id="hero">
-        <h1 className="title text-gradient">Hi I'm Jeremiah</h1>
-        <div className="body">
-          <div className="content">
-            <div >
-                <p className="subtitle gotoleft">
-                Hey there, traveler👋.<br/>
-                I’m a developer and creative with a passion for building digital experiences that combines functionality and design.
-                I specialize in web development but also bring skills in mobile apps, motion graphics, and branding — giving you a complete digital presence.
-                </p>
-                <a href='#work'><RippleButton>See My Work</RippleButton></a>
-              </div>
+      {/* Hero Content Layer */}
+      <div className="hero-content relative z-10 h-full flex flex-col items-center justify-center text-center px-6">
+        <h1 className="hero-title text-4xl md:text-6xl font-medium text-charcoal tracking-tight leading-tight max-w-4xl">
+          Building precise solutions <br/> that bring the future
+        </h1>
+        <p className="hero-subtitle mt-6 text-charcoal/60 text-sm md:text-base max-w-lg mx-auto leading-relaxed">
+          Engineering autonomous systems, intelligent software, and real-world solutions.
+        </p>
+        
+        {/* Animated Scroll Hint */}
+        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4">
+          <div className="w-[1px] h-12 bg-charcoal/20 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-full bg-charcoal animate-scroll-line"></div>
           </div>
         </div>
-      </section>
-      <div className="video absolute inset-0 pointer-events-none">
-        <video
-        ref={videoRef}
-        src="/videos/o2_output.mp4"
-        muted
-        playsInline
-        preload="auto"/>
       </div>
-    </>
-  )
+    </section>
+  );
 }
 
-export default Hero
+export default Hero;
